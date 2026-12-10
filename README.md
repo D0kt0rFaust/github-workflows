@@ -17,7 +17,7 @@ Reusable CI/CD workflows for repositories owned by the connected GitHub accounts
 - `ssh-deploy.yml`: opt-in SSH deployment.
 - `smoke-test.yml`: HTTP smoke test.
 
-See [docs/ADOPTION.md](docs/ADOPTION.md) and ready-to-copy [consumer examples](examples/). The integration suite in `.github/workflows/integration-test.yml` exercises PHP, Go, Node.js, and Docker workflows against minimal fixtures.
+See [docs/ADOPTION.md](docs/ADOPTION.md) and ready-to-copy [consumer examples](examples/). To bootstrap a consumer repository, run `bash scripts/init-repo.sh php` (or `go`, `node`, `docker`) from its root; the script refuses to overwrite an existing CI workflow. The integration suite in `.github/workflows/integration-test.yml` exercises PHP, Go, Node.js, and Docker workflows against minimal fixtures.
 
 ## Versioning
 Consumers should pin this workflow repository to a reviewed release tag (for example `@v1`). Breaking changes require a new major version. To create an immutable major tag and GitHub release, run **Actions → Create version release** on `main` and keep the default `v1` input. The workflow refuses to overwrite an existing tag.
