@@ -5,6 +5,17 @@ This repository is a library of reusable workflows. It does not deploy anything 
 ## 1. Pin a version
 Reference workflows with `D0kt0rFaust/github-workflows/.github/workflows/<name>@v1`. The `v1` compatibility branch currently points to the first merged baseline. For stronger supply-chain integrity, pin the reusable workflow to the reviewed full commit SHA instead. Breaking changes will use a new major branch.
 
+## One-command bootstrap
+
+From the root of a consumer repository, download and run the bootstrap script:
+
+```bash
+curl -fsSLo /tmp/init-repo.sh https://raw.githubusercontent.com/D0kt0rFaust/github-workflows/v1/scripts/init-repo.sh
+bash /tmp/init-repo.sh php # or go, node, docker
+```
+
+It creates `.github/workflows/ci.yml` and refuses to overwrite an existing file. Review the generated workflow before committing it. The script does not configure deployment secrets or enable production deployment.
+
 ## Ready-to-copy examples
 
 Copy the appropriate file from [examples/](../examples/) into the consumer repository at `.github/workflows/`. The examples use the `v1` compatibility branch. For stronger supply-chain integrity, replace `@v1` with the reviewed full commit SHA.
