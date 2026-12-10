@@ -111,7 +111,6 @@ grep -Fxq -- '--public' "$tmp/gh-public-args"
 ! grep -Fxq -- '--private' "$tmp/gh-public-args"
 test -s "$public_target/Dockerfile"
 
-echo "Project starter tests passed for PHP, Go, Node.js, Docker, overwrite protection, and mocked GitHub repository creation."
 
 
 
@@ -123,3 +122,5 @@ if bash "$repo_root/scripts/create-project.sh" go "$tmp/public-without-repo" --p
   echo "Generator unexpectedly accepted --public without --github" >&2
   exit 1
 fi
+
+echo "Project starter tests passed for PHP, Go, Node.js, Docker, overwrite protection, and mocked GitHub repository creation."
