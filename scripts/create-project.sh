@@ -420,6 +420,7 @@ EOF
 esac
 
 if [[ "$docker" == true ]]; then
+sed -i '/^  contents: read$/a\  packages: write' "$tmp/.github/workflows/ci.yml"
 cat >> "$tmp/.github/dependabot.yml" <<'EOF'
   - package-ecosystem: docker
     directory: /
