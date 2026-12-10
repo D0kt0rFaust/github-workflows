@@ -1,0 +1,47 @@
+name: HTTP Smoke Test
+
+on:
+  workflow_call:
+    inputs:
+      url:
+        description: URL to request
+        required: true
+        type: string
+      expected-status:
+        description: Expected HTTP status code
+        required: false
+        type: number
+        default: 200
+      attempts:
+        description: Number of attempts
+        required: false
+        type: number
+        default: 5
+      delay-seconds:
+        description: Delay between attempts
+        required: false
+        type: number
+        default: 5
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check endpoint
+        env:
+          URL: ${{ inputs.url }}
+          EXPECTED: ${{ inputs.expected-status }}
+          ATTEMPTS: ${{ inputs.attempts }}
+          DELAY: ${{ inputs.delay-seconds }}
+        run: |
+          for attempt in $(seq 1 "$ATTEMPTS"); do
+            status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 20 "$URL" || true)"
+            echo "Attempt $attempt/$ATTEMPTS: HTTP $status"
+            if [ "$status" = "$EXPECTED" ]; then exit 0; fi
+            sleep "$DELAY"
+          done
+          echo "Endpoint did not return HTTP $EXPECTED."
+          exit 1
