@@ -5,6 +5,12 @@ This repository is a library of reusable workflows. It does not deploy anything 
 ## 1. Pin a version
 After a reviewed release exists, reference workflows with `D0kt0rFaust/github-workflows/.github/workflows/<name>@v1`. Until then, use a reviewed branch or immutable commit SHA.
 
+## Ready-to-copy examples
+
+Copy the appropriate file from [examples/](../examples/) into the consumer repository at `.github/workflows/`. The examples assume the first stable `v1` tag has been published. Until then, replace `@v1` with the reviewed branch or immutable commit SHA.
+
+Available examples: PHP CI, Go CI, Node.js CI, Docker build/publish, and SSH deployment.
+
 ## 2. PHP
 Create `.github/workflows/ci.yml`:
 
