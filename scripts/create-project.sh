@@ -258,19 +258,19 @@ module example.com/$slug
 
 go 1.23
 EOF
-cat > "$tmp/src/main.go" <<'EOF'
+cat > "$tmp/main.go" <<'EOF'
 package main
 
 import "fmt"
 
 func main() { fmt.Println(message()) }
 EOF
-cat > "$tmp/src/message.go" <<'EOF'
+cat > "$tmp/message.go" <<'EOF'
 package main
 
 func message() string { return "Hello from Go" }
 EOF
-cat > "$tmp/src/main_test.go" <<'EOF'
+cat > "$tmp/main_test.go" <<'EOF'
 package main
 
 import "testing"
@@ -291,7 +291,7 @@ lint:
 build:
 	go build ./...
 run:
-	go run ./src
+	go run .
 EOF
 cat > "$tmp/.github/workflows/ci.yml" <<'EOF'
 name: CI
@@ -413,8 +413,8 @@ cat > "$tmp/Dockerfile" <<'EOF'
 FROM golang:1.23-alpine AS build
 WORKDIR /src
 COPY go.mod ./
-COPY src ./src
-RUN CGO_ENABLED=0 go build -o /app ./src
+COPY *.go ./
+RUN CGO_ENABLED=0 go build -o /app .
 FROM alpine:3.21
 COPY --from=build /app /app
 ENTRYPOINT ["/app"]
