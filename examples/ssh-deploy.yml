@@ -1,0 +1,17 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    uses: D0kt0rFaust/github-workflows/.github/workflows/ssh-deploy.yml@v1
+    with:
+      remote-path: /var/www/example
+      remote-command: 'cd /var/www/example && ./deploy.sh'
+    secrets:
+      deploy-host: ${{ secrets.DEPLOY_HOST }}
+      deploy-user: ${{ secrets.DEPLOY_USER }}
+      deploy-ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
+      deploy-known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
