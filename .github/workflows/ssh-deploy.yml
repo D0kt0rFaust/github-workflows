@@ -22,13 +22,13 @@ on:
         type: number
         default: 22
     secrets:
-      deploy-host:
+      deploy_host:
         required: true
-      deploy-user:
+      deploy_user:
         required: true
-      deploy-ssh-key:
+      deploy_ssh_key:
         required: true
-      deploy-known-hosts:
+      deploy_known_hosts:
         required: true
 
 permissions:
@@ -45,8 +45,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prepare SSH
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.deploy-ssh-key }}
-          SSH_KNOWN_HOSTS: ${{ secrets.deploy-known-hosts }}
+          SSH_PRIVATE_KEY: ${{ secrets.deploy_ssh_key }}
+          SSH_KNOWN_HOSTS: ${{ secrets.deploy_known_hosts }}
         run: |
           install -d -m 700 ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
@@ -55,8 +55,8 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
       - name: Transfer files
         env:
-          DEPLOY_HOST: ${{ secrets.deploy-host }}
-          DEPLOY_USER: ${{ secrets.deploy-user }}
+          DEPLOY_HOST: ${{ secrets.deploy_host }}
+          DEPLOY_USER: ${{ secrets.deploy_user }}
           SSH_PORT: ${{ inputs.ssh-port }}
           SOURCE_PATH: ${{ inputs.source-path }}
           REMOTE_PATH: ${{ inputs.remote-path }}
@@ -65,8 +65,8 @@ jobs:
           rsync -az --exclude='.git' -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes" "$SOURCE_PATH"/ "$DEPLOY_USER@$DEPLOY_HOST:$REMOTE_PATH"/
       - name: Run remote command
         env:
-          DEPLOY_HOST: ${{ secrets.deploy-host }}
-          DEPLOY_USER: ${{ secrets.deploy-user }}
+          DEPLOY_HOST: ${{ secrets.deploy_host }}
+          DEPLOY_USER: ${{ secrets.deploy_user }}
           SSH_PORT: ${{ inputs.ssh-port }}
           REMOTE_COMMAND: ${{ inputs.remote-command }}
         run: |
