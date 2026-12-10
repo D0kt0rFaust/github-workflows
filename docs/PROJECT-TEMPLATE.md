@@ -1,6 +1,11 @@
 # Project starter kit
 
-Use `scripts/create-project.sh` to generate a complete starter repository locally. It creates a clean project directory with a runtime-specific example, tests, Makefile, environment example, GitHub issue and pull-request templates, Dependabot configuration, and a caller for the shared CI workflow.
+Clone this repository and use `scripts/create-project.sh` to generate a complete starter repository locally. It creates a clean project directory with a runtime-specific example, tests, Makefile, environment example, GitHub issue and pull-request templates, Dependabot configuration, security guidance, and a caller for the shared CI workflow.
+
+```bash
+git clone https://github.com/D0kt0rFaust/github-workflows.git
+cd github-workflows
+```
 
 ## Supported starters
 
