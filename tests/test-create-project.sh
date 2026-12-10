@@ -57,14 +57,13 @@ test -s "$docker_target/.dockerignore"
 grep -Fq "docker-build.yml@v1" "$docker_target/.github/workflows/ci.yml"
 grep -Fq "push-image:" "$docker_target/.github/workflows/ci.yml"
 grep -Fq 'package-ecosystem: docker' "$docker_target/.github/dependabot.yml"
+grep -Fq 'packages: write' "$docker_target/.github/workflows/ci.yml"
 docker build --tag starter-node-test "$docker_target"
 
 if bash "$repo_root/scripts/create-project.sh" python "$tmp/invalid" >/dev/null 2>&1; then
   echo "Generator unexpectedly accepted an unsupported runtime" >&2
   exit 1
 fi
-
-echo "Project starter tests passed for PHP, Go, Node.js, Docker option, and overwrite protection."
 
 # Exercise GitHub repository creation with a fake gh executable; no remote API calls.
 mock_bin="$tmp/mock-bin"
@@ -112,5 +111,15 @@ grep -Fxq -- '--public' "$tmp/gh-public-args"
 ! grep -Fxq -- '--private' "$tmp/gh-public-args"
 test -s "$public_target/Dockerfile"
 
-echo "GitHub creation tests passed with a mocked GitHub CLI."
+echo "Project starter tests passed for PHP, Go, Node.js, Docker, overwrite protection, and mocked GitHub repository creation."
 
+
+
+if bash "$repo_root/scripts/create-project.sh" go "$tmp/no-owner" --github invalid >/dev/null 2>&1; then
+  echo "Generator unexpectedly accepted an invalid GitHub repository name" >&2
+  exit 1
+fi
+if bash "$repo_root/scripts/create-project.sh" go "$tmp/public-without-repo" --public >/dev/null 2>&1; then
+  echo "Generator unexpectedly accepted --public without --github" >&2
+  exit 1
+fi
