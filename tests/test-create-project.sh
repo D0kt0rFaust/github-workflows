@@ -33,7 +33,7 @@ for runtime in php go node; do
     go)
       grep -Fq "module example.com/go-sample" "$target/go.mod"
       grep -Fq 'package-ecosystem: gomod' "$target/.github/dependabot.yml"
-      test -z "$(gofmt -l "$target/src")"
+      test -z "$(gofmt -l "$target"/*.go)"
       (cd "$target" && go test ./... && go build ./...)
       ;;
     node)
