@@ -1,0 +1,16 @@
+name: Docker
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    uses: D0kt0rFaust/github-workflows/.github/workflows/docker-build.yml@v1
+    with:
+      image: ghcr.io/${{ github.repository }}
+      tag: ${{ github.sha }}
+      push-image: ${{ github.event_name == 'push' }}
