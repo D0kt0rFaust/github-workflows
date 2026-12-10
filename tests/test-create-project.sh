@@ -26,6 +26,7 @@ for runtime in php go node; do
   case "$runtime" in
     php)
       python3 -m json.tool "$target/composer.json" >/dev/null
+      test -s "$target/phpunit.xml"
       grep -Fq 'package-ecosystem: composer' "$target/.github/dependabot.yml"
       (cd "$target" && composer validate --no-check-publish && composer install --no-interaction --prefer-dist --no-progress && composer test)
       ;;
