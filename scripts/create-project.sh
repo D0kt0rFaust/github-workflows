@@ -217,6 +217,16 @@ final class ExampleTest extends TestCase {
     public function testMessage(): void { self::assertSame('Hello from PHP', Example::message()); }
 }
 EOF
+cat > "$tmp/phpunit.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php" colors="true">
+  <testsuites>
+    <testsuite name="default">
+      <directory>tests</directory>
+    </testsuite>
+  </testsuites>
+</phpunit>
+EOF
 cat > "$tmp/Makefile" <<'EOF'
 .PHONY: install test lint
 install:
