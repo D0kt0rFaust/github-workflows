@@ -20,7 +20,7 @@ Reusable CI/CD workflows for repositories owned by the connected GitHub accounts
 See [docs/ADOPTION.md](docs/ADOPTION.md) and ready-to-copy [consumer examples](examples/). The integration suite in `.github/workflows/integration-test.yml` exercises PHP, Go, Node.js, and Docker workflows against minimal fixtures.
 
 ## Versioning
-Consumers should pin this workflow repository to a reviewed release tag (for example `@v1`). Breaking changes require a new major version.
+Consumers should pin this workflow repository to a reviewed release tag (for example `@v1`). Breaking changes require a new major version. To create an immutable major tag and GitHub release, run **Actions → Create version release** on `main` and keep the default `v1` input. The workflow refuses to overwrite an existing tag.
 
 ## Security
 Never commit credentials, private keys, tokens, production hosts, or environment files here. Configure secrets in each consumer repository or environment.
