@@ -20,6 +20,16 @@ jobs:
       - name: Lint workflow files
         shell: bash
         run: ./actionlint -color
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Test project bootstrap
         shell: bash
         run: |
