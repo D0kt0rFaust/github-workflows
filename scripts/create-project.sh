@@ -136,10 +136,6 @@ body:
 EOF
 cat > "$tmp/.github/ISSUE_TEMPLATE/config.yml" <<'EOF'
 blank_issues_enabled: false
-contact_links:
-  - name: Security vulnerability
-    url: https://github.com/${{ github.repository }}/security/advisories/new
-    about: Report a security issue privately.
 EOF
 
 cat > "$tmp/SECURITY.md" <<'EOF'
