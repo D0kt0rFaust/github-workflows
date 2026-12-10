@@ -51,6 +51,7 @@ test -s "$docker_target/Dockerfile"
 test -s "$docker_target/.dockerignore"
 grep -Fq "docker-build.yml@v1" "$docker_target/.github/workflows/ci.yml"
 grep -Fq "push-image:" "$docker_target/.github/workflows/ci.yml"
+grep -Fq 'package-ecosystem: docker' "$docker_target/.github/dependabot.yml"
 
 if bash "$repo_root/scripts/create-project.sh" python "$tmp/invalid" >/dev/null 2>&1; then
   echo "Generator unexpectedly accepted an unsupported runtime" >&2
