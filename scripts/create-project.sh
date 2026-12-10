@@ -250,16 +250,21 @@ go 1.23
 EOF
 cat > "$tmp/src/main.go" <<'EOF'
 package main
+
 import "fmt"
+
 func main() { fmt.Println(message()) }
 EOF
 cat > "$tmp/src/message.go" <<'EOF'
 package main
+
 func message() string { return "Hello from Go" }
 EOF
 cat > "$tmp/src/main_test.go" <<'EOF'
 package main
+
 import "testing"
+
 func TestMessage(t *testing.T) {
     if got := message(); got != "Hello from Go" { t.Fatalf("message() = %q", got) }
 }
