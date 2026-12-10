@@ -1,0 +1,13 @@
+name: PHP CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  php:
+    uses: D0kt0rFaust/github-workflows/.github/workflows/php-ci.yml@v1
+    with:
+      php-version: '8.3'
+      run-tests: true
