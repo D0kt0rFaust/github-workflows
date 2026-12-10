@@ -17,7 +17,7 @@ Reusable CI/CD workflows for repositories owned by the connected GitHub accounts
 - `ssh-deploy.yml`: opt-in SSH deployment.
 - `smoke-test.yml`: HTTP smoke test.
 
-See [docs/ADOPTION.md](docs/ADOPTION.md) and ready-to-copy [consumer examples](examples/).
+See [docs/ADOPTION.md](docs/ADOPTION.md) and ready-to-copy [consumer examples](examples/). The integration suite in `.github/workflows/integration-test.yml` exercises PHP, Go, Node.js, and Docker workflows against minimal fixtures.
 
 ## Versioning
 Consumers should pin this workflow repository to a reviewed release tag (for example `@v1`). Breaking changes require a new major version.

@@ -1,0 +1,11 @@
+{
+  "name": "github-workflows/php-fixture",
+  "description": "Minimal consumer fixture for reusable PHP CI",
+  "type": "project",
+  "require": {
+    "php": "^8.3"
+  },
+  "scripts": {
+    "test": "php -l src/Example.php"
+  }
+}

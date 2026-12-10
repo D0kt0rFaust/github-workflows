@@ -50,12 +50,19 @@ jobs:
           registry: ghcr.io
           username: ${{ secrets.registry_username || github.actor }}
           password: ${{ secrets.registry_password || github.token }}
+      - name: Normalize image name
+        id: normalize-image
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          image="$(printf '%s' "$IMAGE" | tr '[:upper:]' '[:lower:]')"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
       - name: Build and optionally push
         uses: docker/build-push-action@v6
         with:
           context: ${{ inputs.context }}
           file: ${{ inputs.file }}
           push: ${{ inputs.push-image }}
-          tags: ${{ inputs.image }}:${{ inputs.tag }}
+          tags: ${{ steps.normalize-image.outputs.image }}:${{ inputs.tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
