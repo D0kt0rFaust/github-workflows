@@ -17,7 +17,7 @@ Reusable CI/CD workflows for repositories owned by the connected GitHub accounts
 - `ssh-deploy.yml`: opt-in SSH deployment.
 - `smoke-test.yml`: HTTP smoke test.
 
-See [docs/ADOPTION.md](docs/ADOPTION.md) and ready-to-copy [consumer examples](examples/). To add CI to an existing repository, use `scripts/init-repo.sh`. To generate a complete new project, clone this repository and run `bash scripts/create-project.sh go ../my-api` (or `php` / `node`; add `--docker` for a Dockerfile and Docker workflow). See [the project starter guide](docs/PROJECT-TEMPLATE.md). The integration suite in `.github/workflows/integration-test.yml` exercises PHP, Go, Node.js, and Docker workflows against minimal fixtures.
+See [docs/ADOPTION.md](docs/ADOPTION.md) and ready-to-copy [consumer examples](examples/). To add CI to an existing repository, use `scripts/init-repo.sh`. To generate a complete new project and GitHub repository in one command, authenticate with `gh auth login`, then run `bash scripts/create-project.sh go ../my-api --github OWNER/REPO` (or `php` / `node`; add `--docker` for Docker and `--public` for a public repository; private is the default). Omit `--github` to generate locally only. See [the project starter guide](docs/PROJECT-TEMPLATE.md). The integration suite in `.github/workflows/integration-test.yml` exercises PHP, Go, Node.js, and Docker workflows against minimal fixtures.
 
 ## Versioning
 Consumers should pin this workflow repository to a reviewed release tag (for example `@v1`). Breaking changes require a new major version. To create an immutable major tag and GitHub release, run **Actions → Create version release** on `main` and keep the default `v1` input. The workflow refuses to overwrite an existing tag.

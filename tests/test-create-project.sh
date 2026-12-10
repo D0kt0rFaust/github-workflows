@@ -57,6 +57,7 @@ test -s "$docker_target/.dockerignore"
 grep -Fq "docker-build.yml@v1" "$docker_target/.github/workflows/ci.yml"
 grep -Fq "push-image:" "$docker_target/.github/workflows/ci.yml"
 grep -Fq 'package-ecosystem: docker' "$docker_target/.github/dependabot.yml"
+grep -Fq 'packages: write' "$docker_target/.github/workflows/ci.yml"
 docker build --tag starter-node-test "$docker_target"
 
 if bash "$repo_root/scripts/create-project.sh" python "$tmp/invalid" >/dev/null 2>&1; then
@@ -64,4 +65,62 @@ if bash "$repo_root/scripts/create-project.sh" python "$tmp/invalid" >/dev/null 
   exit 1
 fi
 
-echo "Project starter tests passed for PHP, Go, Node.js, Docker option, and overwrite protection."
+# Exercise GitHub repository creation with a fake gh executable; no remote API calls.
+mock_bin="$tmp/mock-bin"
+mkdir -p "$mock_bin"
+cat > "$mock_bin/gh" <<'MOCK'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "$1" == "auth" && "$2" == "status" ]]; then exit 0; fi
+if [[ "$1" == "api" && "$2" == "user" ]]; then
+  case "$4" in
+    .login) printf '%s\n' 'D0kt0rFaust' ;;
+    '.email // empty') printf '\n' ;;
+    .id) printf '%s\n' '106579617' ;;
+    *) exit 3 ;;
+  esac
+  exit 0
+fi
+if [[ "$1" == "repo" && "$2" == "create" ]]; then
+  printf '%s\n' "$@" > "$GH_ARGS_LOG"
+  exit 0
+fi
+echo "Unexpected gh invocation: $*" >&2
+exit 4
+MOCK
+chmod +x "$mock_bin/gh"
+
+github_target="$tmp/github-project"
+GH_ARGS_LOG="$tmp/gh-args" PATH="$mock_bin:$PATH" \
+  bash "$repo_root/scripts/create-project.sh" go "$github_target" --github D0kt0rFaust/test-starter
+test -d "$github_target/.git"
+test "$(git -C "$github_target" branch --show-current)" = "main"
+git -C "$github_target" log -1 --format=%s | grep -Fxq "chore: initialize project from shared starter"
+grep -Fxq 'D0kt0rFaust/test-starter' "$tmp/gh-args"
+grep -Fxq -- '--private' "$tmp/gh-args"
+grep -Fxq -- '--source' "$tmp/gh-args"
+grep -Fxq "$github_target" "$tmp/gh-args"
+grep -Fxq -- '--remote' "$tmp/gh-args"
+grep -Fxq 'origin' "$tmp/gh-args"
+grep -Fxq -- '--push' "$tmp/gh-args"
+
+public_target="$tmp/public-project"
+GH_ARGS_LOG="$tmp/gh-public-args" PATH="$mock_bin:$PATH" \
+  bash "$repo_root/scripts/create-project.sh" node "$public_target" --github D0kt0rFaust/public-starter --public --docker
+grep -Fxq -- '--public' "$tmp/gh-public-args"
+! grep -Fxq -- '--private' "$tmp/gh-public-args"
+test -s "$public_target/Dockerfile"
+
+
+
+
+if bash "$repo_root/scripts/create-project.sh" go "$tmp/no-owner" --github invalid >/dev/null 2>&1; then
+  echo "Generator unexpectedly accepted an invalid GitHub repository name" >&2
+  exit 1
+fi
+if bash "$repo_root/scripts/create-project.sh" go "$tmp/public-without-repo" --public >/dev/null 2>&1; then
+  echo "Generator unexpectedly accepted --public without --github" >&2
+  exit 1
+fi
+
+echo "Project starter tests passed for PHP, Go, Node.js, Docker, overwrite protection, and mocked GitHub repository creation."

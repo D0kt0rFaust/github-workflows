@@ -4,10 +4,15 @@ set -euo pipefail
 usage() {
   cat <<'USAGE'
 Create a new project from the shared starter kit.
-Usage: create-project.sh <php|go|node> <directory> [--docker]
+Usage: create-project.sh <php|go|node> <directory> [--docker] [--github OWNER/REPO] [--public]
 Examples:
   create-project.sh go ../my-api
   create-project.sh node ../web-app --docker
+  create-project.sh go ../my-api --github D0kt0rFaust/my-api
+  create-project.sh node ../web-app --github D0kt0rFaust/web-app --docker --public
+
+GitHub creation requires GitHub CLI (gh), Git, and an authenticated gh session.
+Repositories are private by default; pass --public to create a public repository.
 The target directory must not already exist. Existing projects are never overwritten.
 USAGE
 }
@@ -15,11 +20,43 @@ USAGE
 runtime="${1:-}"
 target="${2:-}"
 docker=false
+github_repo=""
+visibility="private"
 if [[ "$runtime" == "-h" || "$runtime" == "--help" || -z "$runtime" ]]; then usage; exit 0; fi
 if [[ "$runtime" != "php" && "$runtime" != "go" && "$runtime" != "node" ]]; then echo "Unsupported runtime: $runtime" >&2; usage >&2; exit 2; fi
 if [[ -z "$target" || "$target" == -* ]]; then echo "A target directory is required." >&2; usage >&2; exit 2; fi
-if [[ "${3:-}" == "--docker" ]]; then docker=true
-elif [[ -n "${3:-}" ]]; then echo "Unknown option: $3" >&2; usage >&2; exit 2
+
+shift 2
+while (($#)); do
+  case "$1" in
+    --docker) docker=true; shift ;;
+    --github)
+      if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
+        echo "--github requires OWNER/REPO." >&2; exit 2
+      fi
+      github_repo="$2"
+      shift 2
+      ;;
+    --public) visibility="public"; shift ;;
+    --private) visibility="private"; shift ;;
+    *)
+      echo "Unknown option: $1" >&2; usage >&2; exit 2
+      ;;
+  esac
+done
+
+if [[ -n "$github_repo" && ! "$github_repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+  echo "Invalid GitHub repository name: $github_repo (expected OWNER/REPO)." >&2
+  exit 2
+fi
+if [[ "$visibility" == "public" && -z "$github_repo" ]]; then
+  echo "--public requires --github OWNER/REPO." >&2
+  exit 2
+fi
+if [[ -n "$github_repo" ]]; then
+  command -v git >/dev/null 2>&1 || { echo "Git is required for GitHub repository creation." >&2; exit 2; }
+  command -v gh >/dev/null 2>&1 || { echo "GitHub CLI (gh) is required. Install it from https://cli.github.com/." >&2; exit 2; }
+  gh auth status >/dev/null 2>&1 || { echo "GitHub CLI is not authenticated. Run: gh auth login" >&2; exit 2; }
 fi
 if [[ "$target" == "." || "$target" == ".." || "$target" == "/" ]]; then echo "Refusing unsafe target directory: $target" >&2; exit 2; fi
 if [[ -e "$target" ]]; then echo "Refusing to overwrite existing path: $target" >&2; exit 1; fi
@@ -49,7 +86,7 @@ See the commands in the Makefile. Copy \`.env.example\` to \`.env\` and adjust v
 
 ## CI
 GitHub Actions runs the shared $runtime workflow on pull requests and pushes to \`main\`.
-Review \`.github/workflows/ci.yml\` before the first push.
+Review \`.github/workflows/ci.yml\` after creation; CI runs on pushes to \`main\` and pull requests.
 
 ## Deployment
 Deployment is deliberately not enabled by default. Configure a GitHub Environment, add the required SSH secrets, and add a reviewed deployment caller when the target server and release procedure are known. See the [adoption guide](https://github.com/D0kt0rFaust/github-workflows/blob/v1/docs/ADOPTION.md).
@@ -383,6 +420,7 @@ EOF
 esac
 
 if [[ "$docker" == true ]]; then
+sed -i '/^  contents: read$/a\  packages: write' "$tmp/.github/workflows/ci.yml"
 cat >> "$tmp/.github/dependabot.yml" <<'EOF'
   - package-ecosystem: docker
     directory: /
@@ -449,5 +487,32 @@ fi
 mv "$tmp" "$target"
 trap - EXIT
 echo "Created $runtime project at $target"
-echo "Review README.md and .github/workflows/ci.yml before the first push."
+
+if [[ -n "$github_repo" ]]; then
+  gh_user="$(gh api user --jq '.login')"
+  gh_email="$(gh api user --jq '.email // empty')"
+  if [[ -z "$gh_email" ]]; then
+    gh_user_id="$(gh api user --jq '.id')"
+    gh_email="${gh_user_id}+${gh_user}@users.noreply.github.com"
+  fi
+
+  git -C "$target" init --initial-branch=main
+  git -C "$target" config user.name "$gh_user"
+  git -C "$target" config user.email "$gh_email"
+  git -C "$target" add --all
+  git -C "$target" commit -m "chore: initialize project from shared starter"
+
+  visibility_args=(--private)
+  if [[ "$visibility" == "public" ]]; then visibility_args=(--public); fi
+
+  gh repo create "$github_repo" "${visibility_args[@]}" \
+    --source "$target" --remote origin --push \
+    --description "$base" --confirm
+
+  echo "Created GitHub repository: https://github.com/$github_repo"
+  echo "Pushed main; GitHub Actions CI will start automatically."
+else
+  echo "Review README.md and .github/workflows/ci.yml before the first push."
+  echo "To create and push a GitHub repository in one step, add: --github OWNER/REPO"
+fi
 echo "Deployment is not enabled; configure it separately when the target environment is known."
