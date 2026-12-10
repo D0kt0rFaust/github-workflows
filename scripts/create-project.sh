@@ -134,6 +134,26 @@ body:
     validations:
       required: true
 EOF
+cat > "$tmp/.github/ISSUE_TEMPLATE/config.yml" <<'EOF'
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/${{ github.repository }}/security/advisories/new
+    about: Report a security issue privately.
+EOF
+
+cat > "$tmp/SECURITY.md" <<'EOF'
+# Security Policy
+
+Do not report vulnerabilities in public issues. Use GitHub private vulnerability reporting when enabled.
+
+- Never commit .env files, credentials, private keys, or production configuration.
+- Store deployment credentials in GitHub Actions secrets or protected Environments.
+- Do not expose production secrets to untrusted pull-request workflows.
+- Review dependency updates and third-party Actions before merging.
+- Protect main and require successful CI before merging.
+EOF
+
 cat > "$tmp/.github/dependabot.yml" <<'EOF'
 version: 2
 updates:
@@ -142,6 +162,32 @@ updates:
     schedule:
       interval: weekly
 EOF
+case "$runtime" in
+  php)
+    cat >> "$tmp/.github/dependabot.yml" <<'EOF'
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+EOF
+    ;;
+  go)
+    cat >> "$tmp/.github/dependabot.yml" <<'EOF'
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+EOF
+    ;;
+  node)
+    cat >> "$tmp/.github/dependabot.yml" <<'EOF'
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+EOF
+    ;;
+esac
 
 case "$runtime" in
 php)
