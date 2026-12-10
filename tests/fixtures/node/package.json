@@ -1,0 +1,10 @@
+{
+  "name": "github-workflows-node-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "node --check src/index.js",
+    "test": "node --test",
+    "build": "node --check src/index.js"
+  }
+}
