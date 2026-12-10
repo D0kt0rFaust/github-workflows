@@ -12,20 +12,20 @@ permissions:
 
 jobs:
   php:
-    uses: D0kt0rFaust/github-workflows/.github/workflows/php-ci.yml@v1
+    uses: D0kt0rFaust/github-workflows/.github/workflows/php-ci.yml@test/reusable-workflow-integration
     with:
       php-version: '8.3'
       working-directory: tests/fixtures/php
       run-tests: true
 
   go:
-    uses: D0kt0rFaust/github-workflows/.github/workflows/go-ci.yml@v1
+    uses: D0kt0rFaust/github-workflows/.github/workflows/go-ci.yml@test/reusable-workflow-integration
     with:
       go-version: '1.23'
       working-directory: tests/fixtures/go
 
   node:
-    uses: D0kt0rFaust/github-workflows/.github/workflows/node-ci.yml@v1
+    uses: D0kt0rFaust/github-workflows/.github/workflows/node-ci.yml@test/reusable-workflow-integration
     with:
       node-version: '22'
       working-directory: tests/fixtures/node
@@ -33,7 +33,7 @@ jobs:
       run-build: true
 
   docker:
-    uses: D0kt0rFaust/github-workflows/.github/workflows/docker-build.yml@v1
+    uses: D0kt0rFaust/github-workflows/.github/workflows/docker-build.yml@test/reusable-workflow-integration
     with:
       context: tests/fixtures/docker
       file: tests/fixtures/docker/Dockerfile
