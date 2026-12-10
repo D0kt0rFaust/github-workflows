@@ -17,12 +17,11 @@ on:
         description: Fully qualified image name, for example ghcr.io/owner/app
         required: true
         type: string
-      tags:
-        description: Newline-separated image tags
+      tag:
+        description: Image tag (without the image name)
         required: false
         type: string
-        default: |
-          latest
+        default: latest
       push-image:
         description: Push image to registry
         required: false
@@ -57,6 +56,6 @@ jobs:
           context: ${{ inputs.context }}
           file: ${{ inputs.file }}
           push: ${{ inputs.push-image }}
-          tags: ${{ join(fromJSON(format('[{0}]', inputs.tags)), ',') }}
+          tags: ${{ inputs.image }}:${{ inputs.tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
