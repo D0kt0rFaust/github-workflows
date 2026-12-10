@@ -65,7 +65,7 @@ jobs:
 ```
 
 ## 5. Docker
-Call `docker-build.yml` from a consumer workflow. Set `push-image: true` only on trusted branches and provide registry credentials as secrets. The reusable workflow supports GHCR login using the caller's `GITHUB_TOKEN`.
+Call `docker-build.yml` from a consumer workflow. Set `push-image: true` only on trusted branches and provide registry credentials as secrets. The reusable workflow supports GHCR login using the caller's `GITHUB_TOKEN`. The image repository name is normalized to lowercase to comply with OCI/Docker image naming rules.
 
 ## 6. SSH deployment
 Deployment is deliberately separate from CI. Configure repository or Environment secrets:
