@@ -86,7 +86,7 @@ See the commands in the Makefile. Copy \`.env.example\` to \`.env\` and adjust v
 
 ## CI
 GitHub Actions runs the shared $runtime workflow on pull requests and pushes to \`main\`.
-Review \`.github/workflows/ci.yml\` before the first push.
+Review \`.github/workflows/ci.yml\` after creation; CI runs on pushes to \`main\` and pull requests.
 
 ## Deployment
 Deployment is deliberately not enabled by default. Configure a GitHub Environment, add the required SSH secrets, and add a reviewed deployment caller when the target server and release procedure are known. See the [adoption guide](https://github.com/D0kt0rFaust/github-workflows/blob/v1/docs/ADOPTION.md).
