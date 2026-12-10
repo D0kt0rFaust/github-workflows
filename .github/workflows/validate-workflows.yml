@@ -23,5 +23,6 @@ jobs:
       - name: Test project bootstrap
         shell: bash
         run: |
-          bash -n scripts/init-repo.sh tests/test-init-repo.sh
+          bash -n scripts/init-repo.sh scripts/create-project.sh tests/test-init-repo.sh tests/test-create-project.sh
           bash tests/test-init-repo.sh
+          bash tests/test-create-project.sh
