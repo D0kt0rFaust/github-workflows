@@ -20,3 +20,8 @@ jobs:
       - name: Lint workflow files
         shell: bash
         run: ./actionlint -color
+      - name: Test project bootstrap
+        shell: bash
+        run: |
+          bash -n scripts/init-repo.sh tests/test-init-repo.sh
+          bash tests/test-init-repo.sh
