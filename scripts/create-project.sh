@@ -12,14 +12,14 @@ The target directory must not already exist. Existing projects are never overwri
 USAGE
 }
 
-runtime="\${1:-}"
-target="\${2:-}"
+runtime="${1:-}"
+target="${2:-}"
 docker=false
 if [[ "$runtime" == "-h" || "$runtime" == "--help" || -z "$runtime" ]]; then usage; exit 0; fi
 if [[ "$runtime" != "php" && "$runtime" != "go" && "$runtime" != "node" ]]; then echo "Unsupported runtime: $runtime" >&2; usage >&2; exit 2; fi
 if [[ -z "$target" || "$target" == -* ]]; then echo "A target directory is required." >&2; usage >&2; exit 2; fi
-if [[ "\${3:-}" == "--docker" ]]; then docker=true
-elif [[ -n "\${3:-}" ]]; then echo "Unknown option: $3" >&2; usage >&2; exit 2
+if [[ "${3:-}" == "--docker" ]]; then docker=true
+elif [[ -n "${3:-}" ]]; then echo "Unknown option: $3" >&2; usage >&2; exit 2
 fi
 if [[ "$target" == "." || "$target" == ".." || "$target" == "/" ]]; then echo "Refusing unsafe target directory: $target" >&2; exit 2; fi
 if [[ -e "$target" ]]; then echo "Refusing to overwrite existing path: $target" >&2; exit 1; fi
@@ -27,7 +27,7 @@ if [[ -e "$target" ]]; then echo "Refusing to overwrite existing path: $target" 
 parent="$(dirname "$target")"
 base="$(basename "$target")"
 mkdir -p "$parent"
-tmp="$(mktemp -d "$parent/.\${base}.starter.XXXXXX")"
+tmp="$(mktemp -d "$parent/.${base}.starter.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 slug="$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._-]+/-/g; s/^-+//; s/-+$//')"
 if [[ -z "$slug" ]]; then echo "Could not derive a valid project name." >&2; exit 2; fi
@@ -340,7 +340,7 @@ cat > "$tmp/Dockerfile" <<'EOF'
 FROM php:8.3-cli
 WORKDIR /app
 COPY . .
-CMD ["php", "-r", "require 'src/Example.php'; echo App\\\\Example::message(), PHP_EOL;"]
+CMD ["php", "-r", "require 'src/Example.php'; echo App\\Example::message(), PHP_EOL;"]
 EOF
 ;;
 go)
@@ -375,9 +375,9 @@ cat >> "$tmp/.github/workflows/ci.yml" <<'EOF'
     with:
       context: .
       file: ./Dockerfile
-      image: ghcr.io/\${{ github.repository }}
-      tag: \${{ github.sha }}
-      push-image: \${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      image: ghcr.io/${{ github.repository }}
+      tag: ${{ github.sha }}
+      push-image: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 EOF
 fi
 
