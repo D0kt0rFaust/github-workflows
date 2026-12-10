@@ -366,6 +366,12 @@ EOF
 esac
 
 if [[ "$docker" == true ]]; then
+cat >> "$tmp/.github/dependabot.yml" <<'EOF'
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+EOF
 cat > "$tmp/.dockerignore" <<'EOF'
 .git
 .github
