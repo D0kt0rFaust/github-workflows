@@ -11,7 +11,7 @@ jobs:
       remote-path: /var/www/example
       remote-command: 'cd /var/www/example && ./deploy.sh'
     secrets:
-      deploy-host: ${{ secrets.DEPLOY_HOST }}
-      deploy-user: ${{ secrets.DEPLOY_USER }}
-      deploy-ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
-      deploy-known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      deploy_host: ${{ secrets.DEPLOY_HOST }}
+      deploy_user: ${{ secrets.DEPLOY_USER }}
+      deploy_ssh_key: ${{ secrets.DEPLOY_SSH_KEY }}
+      deploy_known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
