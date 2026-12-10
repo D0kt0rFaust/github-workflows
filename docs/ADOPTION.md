@@ -74,6 +74,8 @@ Deployment is deliberately separate from CI. Configure repository or Environment
 - `DEPLOY_SSH_KEY`: private key (never commit it).
 - `DEPLOY_KNOWN_HOSTS`: verified known_hosts entry (never disable host verification).
 
+The reusable workflow maps these repository secrets to `deploy_host`, `deploy_user`, `deploy_ssh_key`, and `deploy_known_hosts` inputs. Keep underscores in the `secrets:` mapping; GitHub secret identifiers cannot contain hyphens.
+
 Call the workflow only from a protected branch/environment. The deploy workflow transfers a prepared artifact to a remote directory and runs a caller-supplied command. Review the command and target before enabling it. This generic workflow does not guess application paths, service names, migration commands, or rollback procedures.
 
 ## 7. Smoke test
