@@ -3,11 +3,11 @@
 This repository is a library of reusable workflows. It does not deploy anything until a consumer adds a caller workflow.
 
 ## 1. Pin a version
-After a reviewed release exists, reference workflows with `D0kt0rFaust/github-workflows/.github/workflows/<name>@v1`. Until then, use a reviewed branch or immutable commit SHA.
+Reference workflows with `D0kt0rFaust/github-workflows/.github/workflows/<name>@v1`. The `v1` compatibility branch currently points to the first merged baseline. For stronger supply-chain integrity, pin the reusable workflow to the reviewed full commit SHA instead. Breaking changes will use a new major branch.
 
 ## Ready-to-copy examples
 
-Copy the appropriate file from [examples/](../examples/) into the consumer repository at `.github/workflows/`. The examples assume the first stable `v1` tag has been published. Until then, replace `@v1` with the reviewed branch or immutable commit SHA.
+Copy the appropriate file from [examples/](../examples/) into the consumer repository at `.github/workflows/`. The examples use the `v1` compatibility branch. For stronger supply-chain integrity, replace `@v1` with the reviewed full commit SHA.
 
 Available examples: PHP CI, Go CI, Node.js CI, Docker build/publish, and SSH deployment.
 
