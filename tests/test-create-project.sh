@@ -16,16 +16,26 @@ for runtime in php go node; do
   test -s "$target/.github/workflows/ci.yml"
   test -s "$target/.github/PULL_REQUEST_TEMPLATE.md"
   test -s "$target/.github/ISSUE_TEMPLATE/bug_report.yml"
+  test -s "$target/.github/ISSUE_TEMPLATE/config.yml"
+  test -s "$target/SECURITY.md"
+  test -s "$target/.github/dependabot.yml"
   grep -Fq "D0kt0rFaust/github-workflows/.github/workflows/" "$target/.github/workflows/ci.yml"
   grep -Fq "@v1" "$target/.github/workflows/ci.yml"
   test ! -e "$target/Dockerfile"
 
   case "$runtime" in
-    php) python3 -m json.tool "$target/composer.json" >/dev/null ;;
-    go) grep -Fq "module example.com/go-sample" "$target/go.mod" ;;
+    php)
+      python3 -m json.tool "$target/composer.json" >/dev/null
+      grep -Fq 'package-ecosystem: composer' "$target/.github/dependabot.yml"
+      ;;
+    go)
+      grep -Fq "module example.com/go-sample" "$target/go.mod"
+      grep -Fq 'package-ecosystem: gomod' "$target/.github/dependabot.yml"
+      ;;
     node)
       python3 -m json.tool "$target/package.json" >/dev/null
       python3 -m json.tool "$target/package-lock.json" >/dev/null
+      grep -Fq 'package-ecosystem: npm' "$target/.github/dependabot.yml"
       ;;
   esac
 
