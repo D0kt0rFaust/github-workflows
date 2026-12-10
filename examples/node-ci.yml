@@ -1,0 +1,14 @@
+name: Node.js CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  node:
+    uses: D0kt0rFaust/github-workflows/.github/workflows/node-ci.yml@v1
+    with:
+      node-version: '22'
+      package-manager: npm
+      run-build: true

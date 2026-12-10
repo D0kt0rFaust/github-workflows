@@ -1,0 +1,60 @@
+name: PHP CI
+
+on:
+  workflow_call:
+    inputs:
+      php-version:
+        description: PHP version
+        required: false
+        type: string
+        default: '8.3'
+      working-directory:
+        description: Project directory
+        required: false
+        type: string
+        default: '.'
+      run-tests:
+        description: Run Composer test script when present
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php-version }}
+          coverage: none
+      - name: Validate composer.json
+        run: |
+          if [ -f composer.json ]; then composer validate --no-check-publish; else echo "No composer.json; skipping Composer validation."; fi
+      - name: Install dependencies
+        run: |
+          if [ -f composer.json ]; then
+            if [ -f composer.lock ]; then composer install --no-interaction --prefer-dist --no-progress; else composer update --no-interaction --prefer-dist --no-progress; fi
+          else
+            echo "No composer.json; skipping dependency installation."
+          fi
+      - name: PHP syntax check
+        shell: bash
+        run: |
+          mapfile -d '' files < <(find . -type f -name '*.php' -not -path './vendor/*' -print0)
+          if (("${#files[@]}" == 0)); then echo "No PHP files found."; exit 0; fi
+          for file in "${files[@]}"; do php -l "$file"; done
+      - name: Run Composer tests
+        if: inputs.run-tests
+        run: |
+          if [ -f composer.json ] && composer run-script --list | grep -Eq '(^|[[:space:]])test([[:space:]]|$)'; then
+            composer test
+          else
+            echo "No Composer test script; skipping."
+          fi

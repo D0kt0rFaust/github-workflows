@@ -1,0 +1,76 @@
+name: SSH Deploy
+
+on:
+  workflow_call:
+    inputs:
+      source-path:
+        description: Local path to deploy
+        required: false
+        type: string
+        default: '.'
+      remote-path:
+        description: Absolute destination path on server
+        required: true
+        type: string
+      remote-command:
+        description: Command executed remotely after file transfer
+        required: true
+        type: string
+      ssh-port:
+        description: SSH port
+        required: false
+        type: number
+        default: 22
+    secrets:
+      deploy-host:
+        required: true
+      deploy-user:
+        required: true
+      deploy-ssh-key:
+        required: true
+      deploy-known-hosts:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-${{ github.repository }}-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.deploy-ssh-key }}
+          SSH_KNOWN_HOSTS: ${{ secrets.deploy-known-hosts }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Transfer files
+        env:
+          DEPLOY_HOST: ${{ secrets.deploy-host }}
+          DEPLOY_USER: ${{ secrets.deploy-user }}
+          SSH_PORT: ${{ inputs.ssh-port }}
+          SOURCE_PATH: ${{ inputs.source-path }}
+          REMOTE_PATH: ${{ inputs.remote-path }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$REMOTE_PATH'"
+          rsync -az --exclude='.git' -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes" "$SOURCE_PATH"/ "$DEPLOY_USER@$DEPLOY_HOST:$REMOTE_PATH"/
+      - name: Run remote command
+        env:
+          DEPLOY_HOST: ${{ secrets.deploy-host }}
+          DEPLOY_USER: ${{ secrets.deploy-user }}
+          SSH_PORT: ${{ inputs.ssh-port }}
+          REMOTE_COMMAND: ${{ inputs.remote-command }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "$REMOTE_COMMAND"
+      - name: Clean up SSH material
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts

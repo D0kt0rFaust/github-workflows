@@ -1,0 +1,72 @@
+name: Node.js CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version
+        required: false
+        type: string
+        default: '22'
+      working-directory:
+        description: Project directory
+        required: false
+        type: string
+        default: '.'
+      package-manager:
+        description: npm, pnpm, or yarn
+        required: false
+        type: string
+        default: npm
+      run-build:
+        description: Run build script when present
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ inputs.package-manager }}
+          cache-dependency-path: ${{ inputs.working-directory }}/${{ inputs.package-manager == 'npm' && 'package-lock.json' || inputs.package-manager == 'pnpm' && 'pnpm-lock.yaml' || 'yarn.lock' }}
+      - name: Install dependencies
+        run: |
+          case "${{ inputs.package-manager }}" in
+            npm) npm ci ;;
+            pnpm) corepack enable && pnpm install --frozen-lockfile ;;
+            yarn) corepack enable && yarn install --immutable ;;
+            *) echo "Unsupported package-manager"; exit 1 ;;
+          esac
+      - name: Lint
+        run: |
+          case "${{ inputs.package-manager }}" in
+            npm) npm run lint --if-present ;;
+            pnpm) pnpm run lint --if-present ;;
+            yarn) yarn run lint --if-present ;;
+          esac
+      - name: Test
+        run: |
+          case "${{ inputs.package-manager }}" in
+            npm) npm test --if-present ;;
+            pnpm) pnpm test --if-present ;;
+            yarn) yarn test --if-present ;;
+          esac
+      - name: Build
+        if: inputs.run-build
+        run: |
+          case "${{ inputs.package-manager }}" in
+            npm) npm run build --if-present ;;
+            pnpm) pnpm run build --if-present ;;
+            yarn) yarn build --if-present ;;
+          esac
